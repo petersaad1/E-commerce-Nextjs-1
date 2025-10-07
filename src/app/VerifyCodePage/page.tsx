@@ -45,7 +45,8 @@ export default function VerifyCodePage() {
       });
       router.push("/resetPassword");
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Invalid code";
+      const errorMessage =
+        error instanceof Error ? error.message : "Invalid code";
       toast.error(errorMessage, {
         position: "top-center",
         duration: 1000,
@@ -60,16 +61,33 @@ export default function VerifyCodePage() {
       : "bg-gray-100 border-gray-300 text-black focus:border-green-600 focus:ring-green-600"
   }`;
 
-  const labelClass = `mb-1 font-medium ${dark ? "text-gray-200" : "text-gray-700"}`;
+  const labelClass = `mb-1 font-medium ${
+    dark ? "text-gray-200" : "text-gray-700"
+  }`;
 
   return (
-    <div className={`w-full md:w-1/2 mx-auto my-12 transition-colors duration-300 ${dark ? "bg-slate-900 text-white" : ""}`}>
-      <div className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${dark ? "bg-slate-800" : "bg-white"}`}>
-        <h1 className={`text-3xl text-center font-bold mb-6 ${dark ? "text-green-400" : "text-green-600"}`}>
+    <div
+      className={`w-full md:w-1/2 mx-auto my-12 mt-[100px] md:mt-[140px] transition-colors duration-300 ${
+        dark ? "bg-slate-900 text-white" : ""
+      }`}
+    >
+      <div
+        className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${
+          dark ? "bg-slate-800" : "bg-white"
+        }`}
+      >
+        <h1
+          className={`text-3xl text-center font-bold mb-6 ${
+            dark ? "text-green-400" : "text-green-600"
+          }`}
+        >
           Verify Reset Code
         </h1>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleVerify)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit(handleVerify)}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="resetCode"
@@ -92,7 +110,9 @@ export default function VerifyCodePage() {
             <Button
               type="submit"
               className={`w-full py-3 font-semibold rounded-md transition-colors duration-200 flex justify-center items-center cursor-pointer ${
-                dark ? "bg-green-500 hover:bg-green-600 text-white" : "bg-green-600 hover:bg-green-700 text-white"
+                dark
+                  ? "bg-green-500 hover:bg-green-600 text-white"
+                  : "bg-green-600 hover:bg-green-700 text-white"
               }`}
             >
               {isLoading ? (

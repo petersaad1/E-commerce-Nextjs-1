@@ -11,15 +11,14 @@ const Wishlist = () => {
   const { products, removeWishItem } = useContext(wishContext);
 
   return (
-    <div className="w-full md:w-[80%] px-5 md:px-10 mx-auto my-10 flex flex-col items-center">
+    <div className="w-full md:w-[80%] px-5 md:px-10 mx-auto pt-20 md:pt-24 my-10 flex flex-col items-center">
       {products.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-transparent rounded-2xl text-center">
           <h2 className="text-2xl font-bold text-foreground mt-5">
             Your Wish List is Empty ❤️
           </h2>
           <p className="text-muted-foreground mt-2 text-center max-w-md">
-            Your wishlist is empty! Start exploring and add your favorite items
-            today!
+            Your wishlist is empty! Start exploring and add your favorite items today!
           </p>
           <Button
             onClick={() => (window.location.href = "/")}
@@ -59,7 +58,7 @@ const Wishlist = () => {
                     </p>
                     <Button
                       onClick={() => removeWishItem(product._id)}
-                      className="bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-black transform hover:scale-105 transition-all duration-300 cursor-pointer"
+                      className="bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
                     >
                       <i className="fa-solid fa-trash"></i> Remove
                     </Button>

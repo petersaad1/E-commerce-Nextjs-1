@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-
 import {
   Form,
   FormControl,
@@ -12,20 +11,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import loginSchema, { LoginType } from "@/schema/login.schema";
-import { signIn } from "next-auth/react";
-import Link from "next/link";
+import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
+import { toast } from "sonner";
+import { useRouter, useSearchParams } from "next/navigation"; // 👈 هنا أضفت useSearchParams
 import { useTheme } from "@/Context/ThemeContext";
+import { signIn } from "next-auth/react";
 
 function Login() {
   const [IsLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams(); // 👈 قراءة الباراميتر من URL
+  const redirect = searchParams.get("redirect") || "/"; // 👈 fallback لو مفيش redirect
   const { dark } = useTheme();
 
   const form = useForm<LoginType>({
@@ -38,58 +38,72 @@ function Login() {
 
   async function handleLogin(values: LoginType) {
     setIsLoading(true);
-
     try {
-      const res = await signIn("credentials", {
+      const result = await signIn("credentials", {
         email: values.email,
         password: values.password,
         redirect: false,
       });
 
-      console.log("SignIn response:", res);
-
-      if (res?.error) {
-        console.error("Login error:", res.error);
-        toast.error(res.error, {
+      if (result?.error) {
+        toast.error(result.error, {
           position: "top-center",
-          duration: 1000,
+          duration: 2000,
         });
         setIsLoading(false);
-      } else if (res?.ok) {
-        console.log("Login successful");
-        toast.success("Login Success", {
-          position: "top-center",
-          duration: 1000,
-        });
-        
-        // Wait a bit for session to be established
-        setTimeout(() => {
-          router.push("/");
-        }, 500);
-      } else {
-        console.error("Unexpected login response:", res);
-        toast.error("Login failed - unexpected response", {
-          position: "top-center",
-          duration: 1000,
-        });
-        setIsLoading(false);
+        return;
       }
-    } catch (error) {
-      console.error("Login exception:", error);
-      toast.error("Login failed - network error", {
+
+      if (result?.ok) {
+        toast.success("Login successful", {
+          position: "top-center",
+          duration: 1000,
+        });
+
+        // Redirect to the intended page or home
+        router.push(redirect);
+        router.refresh(); // Refresh to update session state
+      }
+    } catch (error: unknown) {
+      let errorMessage = "An unexpected error occurred";
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      toast.error(errorMessage, {
         position: "top-center",
-        duration: 1000,
+        duration: 2000,
       });
       setIsLoading(false);
     }
   }
 
+  const inputClass = `border rounded-md transition-colors duration-200 ${
+    dark
+      ? "bg-slate-700 border-gray-600 text-white focus:border-green-400 focus:ring-green-400"
+      : "bg-gray-100 border-gray-300 text-black focus:border-green-600 focus:ring-green-600"
+  }`;
+
+  const labelClass = `mb-1 font-medium ${
+    dark ? "text-gray-200" : "text-gray-700"
+  }`;
+
   return (
-    <div className={`w-full md:w-1/2 mx-auto my-12 transition-colors duration-300 ${dark ? "bg-slate-900 text-white" : ""}`}>
-      {/* Container with shadow and rounded corners */}
-      <div className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${dark ? "bg-slate-800" : "bg-white"}`}>
-        {/* Heading */}
-        <h1 className={`text-4xl text-center font-bold mb-6 ${dark ? "text-green-400" : "text-green-600"}`}>
+    <div
+      className={`w-full md:w-1/2 mx-auto my-12 mt-[100px] md:mt-[140px] transition-colors duration-300 ${
+        dark ? "bg-slate-900 text-white" : ""
+      }`}
+    >
+      {/* نفس شكل الكونتينر بتاع الريجيستر */}
+      <div
+        className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${
+          dark ? "bg-slate-800" : "bg-white"
+        }`}
+      >
+        <h1
+          className={`text-4xl text-center font-bold mb-6 ${
+            dark ? "text-green-400" : "text-green-600"
+          }`}
+        >
           Login
         </h1>
 
@@ -101,18 +115,13 @@ function Login() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={`mb-1 font-medium ${dark ? "text-gray-200" : "text-gray-700"}`}>
-                    Email:
-                  </FormLabel>
+                  <FormLabel className={labelClass}>Email:</FormLabel>
                   <FormControl>
                     <Input
                       type="text"
-                      placeholder="Email.."
+                      placeholder="Email..."
                       {...field}
-                      className={`border rounded-md transition-colors duration-200 ${dark 
-                        ? "bg-slate-700 border-gray-600 text-white focus:border-green-400 focus:ring-green-400"
-                        : "bg-gray-100 border-gray-300 text-black focus:border-green-600 focus:ring-green-600"
-                      }`}
+                      className={inputClass}
                     />
                   </FormControl>
                   <FormDescription></FormDescription>
@@ -127,18 +136,13 @@ function Login() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={`mb-1 font-medium ${dark ? "text-gray-200" : "text-gray-700"}`}>
-                    Password:
-                  </FormLabel>
+                  <FormLabel className={labelClass}>Password:</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="Password.."
+                      placeholder="Password..."
                       {...field}
-                      className={`border rounded-md transition-colors duration-200 ${dark 
-                        ? "bg-slate-700 border-gray-600 text-white focus:border-green-400 focus:ring-green-400"
-                        : "bg-gray-100 border-gray-300 text-black focus:border-green-600 focus:ring-green-600"
-                      }`}
+                      className={inputClass}
                     />
                   </FormControl>
                   <FormDescription></FormDescription>
@@ -146,11 +150,28 @@ function Login() {
                 </FormItem>
               )}
             />
+            <div className="text-left mt-2">
+              <button
+                type="button"
+                onClick={() => router.push("/ForgetPassword")}
+                className={`text-sm font-medium underline transition-colors duration-200 cursor-pointer ${
+                  dark
+                    ? "text-green-400 hover:text-green-500"
+                    : "text-green-600 hover:text-green-700"
+                }`}
+              >
+                Forgot Password?
+              </button>
+            </div>
 
-            {/* Submit Button */}
+            {/* زرار بنفس شكل زرار Register */}
             <Button
               type="submit"
-              className={`w-full py-3 font-semibold rounded-md transition-colors duration-200 flex justify-center items-center cursor-pointer ${dark ? "bg-green-500 hover:bg-green-600 text-white" : "bg-green-600 hover:bg-green-700 text-white"}`}
+              className={`w-full py-3 font-semibold rounded-md transition-colors duration-200 flex justify-center items-center cursor-pointer ${
+                dark
+                  ? "bg-green-500 hover:bg-green-600 text-white"
+                  : "bg-green-600 hover:bg-green-700 text-white"
+              }`}
             >
               {IsLoading ? (
                 <svg
@@ -174,17 +195,9 @@ function Login() {
                   ></path>
                 </svg>
               ) : (
-                "Login Now"
+                "Login"
               )}
             </Button>
-            <div className="text-left mt-2">
-              <Link
-                href="/ForgetPassword"
-                className={`text-sm hover:underline ${dark ? "text-green-400" : "text-green-600"}`}
-              >
-                Forgot Password?
-              </Link>
-            </div>
           </form>
         </Form>
       </div>

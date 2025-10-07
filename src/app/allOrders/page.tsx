@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getClientUserOrders } from "@/apis/getClientUserOrders";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,15 @@ import Link from "next/link";
 const AllOrders = () => {
   const { status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const newOrderId = searchParams.get("newOrderId");
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === "loading") return; // Still loading session
+    if (status === "loading") return;
 
     if (status === "unauthenticated") {
       router.push("/login");
@@ -25,18 +28,43 @@ const AllOrders = () => {
     }
 
     if (status === "authenticated") {
-      fetchOrders();
+      if (newOrderId) {
+        fetchNewOrder(newOrderId);
+      } else {
+        fetchOrders();
+        const timeout = setTimeout(fetchOrders, 1000);
+        return () => clearTimeout(timeout);
+      }
     }
-  }, [status, router]);
+  }, [status, router, newOrderId]);
 
   const fetchOrders = async () => {
     try {
       setLoading(true);
       const ordersData = await getClientUserOrders();
-      setOrders(ordersData?.data || []);
+      setOrders(ordersData || []);
     } catch (err) {
       setError("Failed to load orders. Please try logging in again.");
       console.error("Error fetching orders:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchNewOrder = async (id: string) => {
+    try {
+      setLoading(true);
+      const allOrders = await getClientUserOrders();
+      const newOrder = allOrders?.find(order => order._id === id);
+      if (newOrder) {
+        setOrders(prev => [newOrder, ...prev.filter(o => o._id !== id)]);
+      } else {
+        // fallback: fetch all orders if جديد مش موجود
+        setOrders(allOrders || []);
+      }
+    } catch (err) {
+      setError("Failed to load the new order.");
+      console.error("Error fetching new order:", err);
     } finally {
       setLoading(false);
     }
@@ -46,7 +74,9 @@ const AllOrders = () => {
     return (
       <div className="max-w-md mx-auto my-20 text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto"></div>
-        <p className="mt-4 text-gray-600 dark:text-gray-400">Loading orders...</p>
+        <p className="mt-4 text-gray-600 dark:text-gray-400">
+          Loading orders...
+        </p>
       </div>
     );
   }
@@ -60,7 +90,7 @@ const AllOrders = () => {
         <p className="text-gray-600 dark:text-gray-400 mb-6">
           Please log in to view your orders.
         </p>
-        <Link 
+        <Link
           href="/login"
           className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition-colors"
         >
@@ -78,7 +108,7 @@ const AllOrders = () => {
         <Button onClick={fetchOrders} className="mr-4">
           Retry
         </Button>
-        <Link 
+        <Link
           href="/login"
           className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition-colors"
         >
@@ -97,7 +127,7 @@ const AllOrders = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto my-10 px-5">
+    <div className="max-w-5xl mx-auto my-10 px-5 pt-24">
       <h1 className="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-gray-100 transition-colors duration-300">
         My Orders
       </h1>

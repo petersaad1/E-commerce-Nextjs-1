@@ -12,7 +12,7 @@ import 'swiper/css';
 
 function MainSlider() {
   return (
- <section className='mb-10 flex'>
+ <section className='mb-10 pt-15 flex'>
     <div className="w-2/3">
       <Swiper
         spaceBetween={0}

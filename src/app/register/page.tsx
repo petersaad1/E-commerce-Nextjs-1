@@ -54,8 +54,10 @@ function Register() {
       let errorMessage = "Error";
       if (error instanceof Error) {
         errorMessage = error.message;
-      } else if (error && typeof error === 'object' && 'response' in error) {
-        const axiosError = error as { response?: { data?: { message?: string } } };
+      } else if (error && typeof error === "object" && "response" in error) {
+        const axiosError = error as {
+          response?: { data?: { message?: string } };
+        };
         errorMessage = axiosError.response?.data?.message || "Error";
       }
       toast.error(errorMessage, {
@@ -72,14 +74,28 @@ function Register() {
       : "bg-gray-100 border-gray-300 text-black focus:border-green-600 focus:ring-green-600"
   }`;
 
-  const labelClass = `mb-1 font-medium ${dark ? "text-gray-200" : "text-gray-700"}`;
+  const labelClass = `mb-1 font-medium ${
+    dark ? "text-gray-200" : "text-gray-700"
+  }`;
 
   return (
-    <div className={`w-full md:w-1/2 mx-auto my-12 transition-colors duration-300 ${dark ? "bg-slate-900 text-white" : ""}`}>
+    <div
+      className={`w-full md:w-1/2 mx-auto my-12 mt-[100px] md:mt-[140px] transition-colors duration-300 ${
+        dark ? "bg-slate-900 text-white" : ""
+      }`}
+    >
       {/* Container with shadow and rounded corners */}
-      <div className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${dark ? "bg-slate-800" : "bg-white"}`}>
+      <div
+        className={`rounded-lg shadow-lg p-6 md:p-10 transition-colors duration-300 ${
+          dark ? "bg-slate-800" : "bg-white"
+        }`}
+      >
         {/* Heading */}
-        <h1 className={`text-4xl text-center font-bold mb-6 ${dark ? "text-green-400" : "text-green-600"}`}>
+        <h1
+          className={`text-4xl text-center font-bold mb-6 ${
+            dark ? "text-green-400" : "text-green-600"
+          }`}
+        >
           Register
         </h1>
 
@@ -96,7 +112,12 @@ function Register() {
                 <FormItem>
                   <FormLabel className={labelClass}>Username:</FormLabel>
                   <FormControl>
-                    <Input type="text" placeholder="Name..." {...field} className={inputClass} />
+                    <Input
+                      type="text"
+                      placeholder="Name..."
+                      {...field}
+                      className={inputClass}
+                    />
                   </FormControl>
                   <FormDescription></FormDescription>
                   <FormMessage className="text-red-600" />
@@ -112,7 +133,12 @@ function Register() {
                 <FormItem>
                   <FormLabel className={labelClass}>Email:</FormLabel>
                   <FormControl>
-                    <Input type="text" placeholder="Email..." {...field} className={inputClass} />
+                    <Input
+                      type="text"
+                      placeholder="Email..."
+                      {...field}
+                      className={inputClass}
+                    />
                   </FormControl>
                   <FormDescription></FormDescription>
                   <FormMessage className="text-red-600" />
@@ -128,7 +154,12 @@ function Register() {
                 <FormItem>
                   <FormLabel className={labelClass}>Password:</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="Password..." {...field} className={inputClass} />
+                    <Input
+                      type="password"
+                      placeholder="Password..."
+                      {...field}
+                      className={inputClass}
+                    />
                   </FormControl>
                   <FormDescription></FormDescription>
                   <FormMessage className="text-red-600" />
@@ -142,9 +173,16 @@ function Register() {
               name="rePassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={labelClass}>Confirm Password:</FormLabel>
+                  <FormLabel className={labelClass}>
+                    Confirm Password:
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="Confirm Password..." {...field} className={inputClass} />
+                    <Input
+                      type="password"
+                      placeholder="Confirm Password..."
+                      {...field}
+                      className={inputClass}
+                    />
                   </FormControl>
                   <FormDescription></FormDescription>
                   <FormMessage className="text-red-600" />
@@ -160,7 +198,12 @@ function Register() {
                 <FormItem>
                   <FormLabel className={labelClass}>Phone:</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="Phone..." {...field} className={inputClass} />
+                    <Input
+                      type="tel"
+                      placeholder="Phone..."
+                      {...field}
+                      className={inputClass}
+                    />
                   </FormControl>
                   <FormDescription></FormDescription>
                   <FormMessage className="text-red-600" />
@@ -171,7 +214,11 @@ function Register() {
             {/* Submit Button */}
             <Button
               type="submit"
-              className={`w-full py-3 font-semibold rounded-md transition-colors duration-200 flex justify-center items-center cursor-pointer ${dark ? "bg-green-500 hover:bg-green-600 text-white" : "bg-green-600 hover:bg-green-700 text-white"}`}
+              className={`w-full py-3 font-semibold rounded-md transition-colors duration-200 flex justify-center items-center cursor-pointer ${
+                dark
+                  ? "bg-green-500 hover:bg-green-600 text-white"
+                  : "bg-green-600 hover:bg-green-700 text-white"
+              }`}
             >
               {IsLoading ? (
                 <svg

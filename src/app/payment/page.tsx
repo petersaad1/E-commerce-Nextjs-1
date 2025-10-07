@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cartContext } from "@/Context/CartContext";
-import React, { useContext, useRef } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { cashPaymentAction } from "../../PaymentAction/cashPayment";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ function Payment() {
   const details = useRef<HTMLInputElement>(null);
   const phone = useRef<HTMLInputElement>(null);
   const city = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(false);
 
   const { cartId, afterPayment } = useContext(cartContext);
   const router = useRouter();
@@ -23,7 +24,7 @@ function Payment() {
       !city.current?.value
     ) {
       toast.error("Please fill in all fields", {
-        duration: 3000,
+        duration: 2000,
         position: "top-center",
       });
       return;
@@ -31,11 +32,13 @@ function Payment() {
 
     if (!cartId) {
       toast.error("Your cart is empty, please add items first", {
-        duration: 3000,
+        duration: 2000,
         position: "top-center",
       });
       return;
     }
+
+    setLoading(true);
 
     const values = {
       shippingAddress: {
@@ -47,20 +50,36 @@ function Payment() {
 
     try {
       const data = await cashPaymentAction(cartId, values);
-      toast.success(data.status, {
-        duration: 3000,
-        position: "top-center",
-      });
-      afterPayment();
-      router.push("/allOrders");
+
+      if (data?.status === "success") {
+        toast.success("Order placed successfully!", {
+          duration: 2000,
+          position: "top-center",
+        });
+
+        // بعد التأكد إن الأوردر اتسجل نفضي الكارت
+        afterPayment();
+
+        // نروح للأوردرز مع تمرير orderId الجديد
+        const newOrderId = data.data._id;
+        router.push(`/allOrders?newOrderId=${newOrderId}`);
+      } else {
+        toast.error("Payment failed, please try again later", {
+          duration: 2000,
+          position: "top-center",
+        });
+      }
     } catch (error) {
+      console.error(error);
       toast.error("Payment failed, please try again", {
-        duration: 3000,
+        duration: 2000,
         position: "top-center",
       });
-      console.log(error);
+    } finally {
+      setLoading(false);
     }
   }
+
   async function handleOnlinePayment() {
     if (
       !details.current?.value ||
@@ -92,7 +111,7 @@ function Payment() {
 
     try {
       const data = await onlinePaymentAction(cartId, values);
-      if (data.status === "success") {
+      if (data?.status === "success") {
         window.location.href = data.session.url;
       }
     } catch (error) {
@@ -100,12 +119,18 @@ function Payment() {
         duration: 1000,
         position: "top-center",
       });
-      console.log(error);
+      console.error(error);
     }
   }
 
   return (
-    <div className="w-full md:w-[60%] px-5 md:px-0 mx-auto my-10 ">
+    <div
+      className="
+        w-full md:w-[60%] px-5 md:px-0 mx-auto 
+        my-10 
+        mt-[100px] md:mt-[140px]
+      "
+    >
       <h1 className="mb-10 text-3xl font-bold text-center">Payment</h1>
 
       <div>
@@ -114,14 +139,15 @@ function Payment() {
           ref={details}
           type="text"
           id="details"
-          className="mb-4 bg-white text-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
+          className="mb-4 bg-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
         />
+
         <label htmlFor="phone">Phone :</label>
         <Input
           ref={phone}
           type="tel"
           id="phone"
-          className="mb-4 bg-white text-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
+          className="mb-4 bg-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
         />
 
         <label htmlFor="city">City :</label>
@@ -129,16 +155,18 @@ function Payment() {
           ref={city}
           type="text"
           id="city"
-          className="mb-4 bg-white text-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
+          className="mb-4 bg-white border border-gray-300 focus:border-green-600 focus:ring-1 focus:ring-green-600"
         />
 
         <div className="flex items-center justify-between my-5">
           <Button
+            disabled={loading}
             onClick={CashPayment}
             className="bg-transparent border border-green-600 text-green-600 hover:bg-green-100 hover:text-black transform hover:scale-105 transition-all duration-300 cursor-pointer"
           >
-            Cash Payment
+            {loading ? "Processing..." : "Cash Payment"}
           </Button>
+
           <Button
             onClick={handleOnlinePayment}
             className="bg-transparent border border-green-600 text-green-600 hover:bg-green-100 hover:text-black transform hover:scale-105 transition-all duration-300 cursor-pointer"

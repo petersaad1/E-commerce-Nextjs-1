@@ -11,31 +11,33 @@ export default async function ProductDetailsPage({
   const product: product = await getSingleProduct(params.id);
 
   if (!product) {
-    return <p className="text-destructive">Product not found</p>;
+    return <p className="text-destructive text-center mt-32">Product not found</p>;
   }
 
   return (
-    <div className="w-full px-5 md:w-[80%] md:px-0 mx-auto my-10 flex flex-col md:flex-row items-center">
+    <div className="w-full px-5 md:w-[80%] md:px-0 mx-auto pt-28 pb-10 flex flex-col md:flex-row items-center">
       <div className="w-full md:w-1/3">
         <Image
           width={500}
           height={500}
           src={product.imageCover}
-          className="w-full"
+          className="w-full rounded-lg shadow-md"
           alt="product image"
         />
       </div>
-      <div className="w-full md:w-2/3 m-10 md:m-0 px-10 flex flex-col">
+
+      <div className="w-full md:w-2/3 mt-10 md:mt-0 md:ml-10 flex flex-col">
         <h2 className="text-2xl font-bold text-primary">{product.title}</h2>
         <p className="my-5 text-foreground">{product.description}</p>
         <p className="my-5 text-muted-foreground">{product.category.name}</p>
+
         <div className="w-full my-5 flex justify-between items-center">
           <p className="font-bold text-lg text-primary">{product.price} EGP</p>
           <p className="font-bold text-yellow-400">
-            {product.ratingsAverage}{" "}
-            <i className="fa-solid fa-star"></i>
+            {product.ratingsAverage} <i className="fa-solid fa-star"></i>
           </p>
         </div>
+
         <AddBtnCart id={product._id} />
       </div>
     </div>

@@ -1,10 +1,10 @@
 "use client";
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/assets/images/freshcart-logo.svg";
 import { signOut, useSession } from "next-auth/react";
-import { Menu, Sun, Moon } from "lucide-react";
+import { Menu, Sun, Moon, ShoppingCart, Heart } from "lucide-react";
 import { cartContext } from "@/Context/CartContext";
 import { wishContext } from "@/Context/wishlistContext";
 import { usePathname } from "next/navigation";
@@ -14,29 +14,82 @@ export default function Navbar() {
   const { status } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  const { numOfCartItems } = useContext(cartContext);
-  const { numOfWishItems } = useContext(wishContext);
+  const cartCtx = useContext(cartContext);
+  const wishCtx = useContext(wishContext);
+  const themeCtx = useTheme();
 
-  const { dark, toggle } = useTheme();
+  const numOfCartItems = cartCtx?.numOfCartItems ?? 0;
+  const numOfWishItems = wishCtx?.numOfWishItems ?? 0;
+  const dark = themeCtx?.dark ?? false;
+  const toggle = themeCtx?.toggle ?? (() => {});
+
+  const isAuthenticated = status === "authenticated";
+  const showUnauth = status === "unauthenticated";
+  const isLoading = status === "loading";
 
   const handleSignout = async () => {
     setIsSigningOut(true);
-    await signOut({ callbackUrl: "/login" });
-    setIsSigningOut(false);
+    try {
+      localStorage.removeItem("userToken");
+      await signOut({ callbackUrl: "/login" });
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      alert("Failed to sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   const pathname = usePathname();
 
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const getLinkClassName = (
+    path: string,
+    isActive: boolean,
+    customColors?: { active: string; inactive: string }
+  ) => {
+    const colors = customColors || {
+      active:
+        "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300",
+      inactive: "text-gray-900 dark:text-gray-200",
+    };
+    return `${
+      isActive ? colors.active : colors.inactive
+    } rounded-md px-2 py-1 transition-colors duration-300 ${
+      !isActive ? "hover:bg-gray-200 dark:hover:bg-gray-700" : ""
+    }`;
+  };
+
   return (
-    <nav className="bg-slate-100/70 dark:bg-slate-900/80 backdrop-blur-md p-5 sticky top-0 w-full z-50 transition-colors duration-300">
-      <div className="w-full md:w-[90%] mx-auto flex flex-col md:flex-row items-center justify-between gap-5 relative">
+    <nav
+      className={`fixed top-0 left-0 w-full mb-5 transition-all duration-300 border-b border-gray-300 dark:border-gray-700 backdrop-blur-md ${
+        isScrolled
+          ? "bg-gray-100/80 dark:bg-gray-900/70 shadow-md"
+          : "bg-gray-200/60 dark:bg-gray-900/50"
+      } ${isMenuOpen ? "z-[9999]" : "z-50"}`}
+    >
+      <div className="w-full md:w-[90%] mx-auto flex flex-col md:flex-row items-center justify-between gap-5 p-5 relative">
         {/* Logo and Mobile Menu */}
         <div className="flex justify-between items-center w-full md:w-auto order-1 md:order-1">
-          <Image src={logo} alt="logo" />
+          <Image src={logo} alt="FreshCart Logo" />
           <button
             className="md:hidden text-green-600 border rounded-sm border-green-600 p-2 cursor-pointer"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -49,34 +102,65 @@ export default function Navbar() {
           } md:flex`}
         >
           <ul className="flex flex-col md:flex-row items-center gap-5 md:gap-5 w-full md:w-auto justify-center">
-            {status === "authenticated" && (
-              <>
-                <li>
-                  <Link
-                    href="/"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`${
-                      pathname === "/"
-                        ? "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
-                  >
-                    Home
-                  </Link>
-                </li>
+            <li>
+              <Link
+                href="/"
+                onClick={() => setIsMenuOpen(false)}
+                className={getLinkClassName("/", pathname === "/")}
+              >
+                Home
+              </Link>
+            </li>
 
+            <li>
+              <Link
+                href="/product"
+                onClick={() => setIsMenuOpen(false)}
+                className={getLinkClassName(
+                  "/product",
+                  pathname === "/product"
+                )}
+              >
+                Product
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href="/categories"
+                onClick={() => setIsMenuOpen(false)}
+                className={getLinkClassName(
+                  "/categories",
+                  pathname === "/categories"
+                )}
+              >
+                Categories
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href="/brands"
+                onClick={() => setIsMenuOpen(false)}
+                className={getLinkClassName("/brands", pathname === "/brands")}
+              >
+                Brands
+              </Link>
+            </li>
+
+            {isAuthenticated && (
+              <>
                 <li className="relative">
                   <Link
                     href="/cart"
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-1 ${
+                    className={`flex items-center gap-1 ${getLinkClassName(
+                      "/cart",
                       pathname === "/cart"
-                        ? "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
+                    )}`}
                   >
                     <span className="font-medium">Cart</span>
-                    <i className="fa-solid fa-cart-shopping text-lg"></i>
+                    <ShoppingCart className="w-5 h-5" />
                     {numOfCartItems > 0 && (
                       <span className="absolute -top-2 -right-3 bg-green-600 dark:bg-green-400 text-white rounded-full px-2 py-0 text-xs font-bold shadow-md">
                         {numOfCartItems}
@@ -89,92 +173,23 @@ export default function Navbar() {
                   <Link
                     href="/wish"
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-1 ${
-                      pathname === "/wish"
-                        ? "text-red-500 font-bold bg-red-100 dark:bg-red-800 dark:text-red-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
+                    className={`flex items-center gap-1 ${getLinkClassName(
+                      "/wish",
+                      pathname === "/wish",
+                      {
+                        active:
+                          "text-red-500 font-bold bg-red-100 dark:bg-red-800 dark:text-red-300",
+                        inactive: "text-gray-900 dark:text-gray-200",
+                      }
+                    )}`}
                   >
                     <span className="font-medium">Wishlist</span>
-                    <i className="fa-solid fa-heart text-lg text-red-500"></i>
+                    <Heart className="w-5 h-5 text-red-500" />
                     {numOfWishItems > 0 && (
                       <span className="absolute -top-2 -right-3 bg-red-600 dark:bg-red-400 text-white rounded-full px-2 py-0 text-xs font-bold shadow-md">
                         {numOfWishItems}
                       </span>
                     )}
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    href="/product"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`${
-                      pathname === "/product"
-                        ? "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
-                  >
-                    Product
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    href="/categories"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`${
-                      pathname === "/categories"
-                        ? "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
-                  >
-                    Categories
-                  </Link>
-                </li>
-
-                <li>
-                  <Link
-                    href="/brands"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`${
-                      pathname === "/brands"
-                        ? "text-green-600 font-bold bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200"
-                    } rounded-md px-2 py-1 transition-colors duration-300`}
-                  >
-                    Brands
-                  </Link>
-                </li>
-              </>
-            )}
-
-            {status === "unauthenticated" && (
-              <>
-                <li>
-                  <Link
-                    href="/login"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`px-3 py-1 rounded font-bold transition-colors duration-300 ${
-                      pathname === "/login"
-                        ? "text-green-600 bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
-                    }`}
-                  >
-                    Login
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/register"
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`px-3 py-1 rounded font-bold transition-colors duration-300 ${
-                      pathname === "/register"
-                        ? "text-green-600 bg-green-100 dark:bg-green-800 dark:text-green-300"
-                        : "text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700"
-                    }`}
-                  >
-                    Register
                   </Link>
                 </li>
               </>
@@ -185,15 +200,20 @@ export default function Navbar() {
           <div className="mt-3 md:hidden flex justify-center gap-2">
             <button
               onClick={toggle}
-              className="p-2 rounded-md bg-gray-200 dark:bg-gray-700 text-black dark:text-white cursor-pointer transition-transform duration-300 hover:rotate-12"
+              className="p-2 rounded-md bg-gray-300 dark:bg-gray-700 text-black dark:text-white cursor-pointer transition-transform duration-300 hover:rotate-12"
             >
-              {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              {dark ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
             </button>
 
-            {status === "authenticated" && (
+            {isAuthenticated && (
               <button
                 onClick={handleSignout}
-                className="px-3 py-1 bg-red-500 hover:bg-red-600 transition text-white rounded flex items-center justify-center cursor-pointer"
+                className="px-3 py-1 bg-red-500 hover:bg-red-600 transition text-white rounded flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isSigningOut}
               >
                 {isSigningOut ? (
                   <svg
@@ -226,17 +246,45 @@ export default function Navbar() {
 
         {/* Desktop Right Section */}
         <div className="hidden md:flex order-3 items-center gap-2">
+          {isLoading && (
+            <div className="flex gap-2">
+              <div className="w-16 h-8 bg-gray-300 dark:bg-gray-700 rounded animate-pulse"></div>
+              <div className="w-20 h-8 bg-gray-300 dark:bg-gray-700 rounded animate-pulse"></div>
+            </div>
+          )}
+
+          {showUnauth && (
+            <>
+              <Link
+                href="/login"
+                className={getLinkClassName("/login", pathname === "/login")}
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className={getLinkClassName(
+                  "/register",
+                  pathname === "/register"
+                )}
+              >
+                Register
+              </Link>
+            </>
+          )}
+
           <button
             onClick={toggle}
-            className="p-2 rounded-md bg-gray-200 dark:bg-gray-700 text-black dark:text-white cursor-pointer transition-transform duration-300 hover:rotate-12"
+            className="p-2 rounded-md bg-gray-300 dark:bg-gray-700 text-black dark:text-white cursor-pointer transition-transform duration-300 hover:rotate-12"
           >
             {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
 
-          {status === "authenticated" && (
+          {isAuthenticated && (
             <button
               onClick={handleSignout}
-              className="px-3 py-1 bg-red-500 hover:bg-red-600 transition text-white rounded flex items-center justify-center cursor-pointer"
+              className="px-3 py-1 bg-red-500 hover:bg-red-600 transition text-white rounded flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSigningOut}
             >
               {isSigningOut ? (
                 <svg

@@ -24,25 +24,36 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     setMounted(true);
-  }, [dark]);
+    const storedTheme = localStorage.getItem("darkMode");
+    const isDark = storedTheme === "true";
+    setDark(isDark);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
+
+  useEffect(() => {
+    if (mounted) {
+      document.documentElement.classList.toggle("dark", dark);
+    }
+  }, [dark, mounted]);
 
   const toggle = () => {
     setDark((prev) => {
-      localStorage.setItem("darkMode", String(!prev));
-      return !prev;
+      const newValue = !prev;
+      localStorage.setItem("darkMode", String(newValue));
+      return newValue;
     });
   };
 
+  // Prevent hydration mismatch by not rendering theme-dependent content until mounted
   if (!mounted) {
-    const storedTheme =
-      typeof window !== "undefined" ? localStorage.getItem("darkMode") : "false";
-    const isDark = storedTheme === "true";
-    return <div className={`w-screen h-screen ${isDark ? "bg-gray-900" : "bg-gray-100"}`} />;
+    return <div className="w-screen h-screen bg-white">{children}</div>;
   }
 
   return (
     <ThemeContext.Provider value={{ dark, toggle }}>
-      {children}
+      <div className={`w-screen h-screen ${dark ? "bg-gray-900" : "bg-white"}`}>
+        {children}
+      </div>
     </ThemeContext.Provider>
   );
 };

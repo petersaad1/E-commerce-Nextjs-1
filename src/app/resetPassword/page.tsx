@@ -47,7 +47,8 @@ function ResetPassword() {
       });
       router.push("/login");
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Error resetting password";
+      const errorMessage =
+        error instanceof Error ? error.message : "Error resetting password";
       toast.error(errorMessage, {
         position: "top-center",
         duration: 1000,
@@ -63,7 +64,11 @@ function ResetPassword() {
   }`;
 
   return (
-    <div className="w-full md:w-1/2 mx-auto my-12">
+    <div
+      className={`w-full md:w-1/2 mx-auto my-12 mt-[100px] md:mt-[140px] transition-colors duration-300 ${
+        dark ? "bg-slate-900 text-white" : ""
+      }`}
+    >
       <div
         className={`rounded-lg shadow-lg p-6 md:p-10 ${
           dark ? "bg-slate-900 text-white" : "bg-white text-black"
@@ -101,7 +106,9 @@ function ResetPassword() {
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="mb-1 font-medium">New Password:</FormLabel>
+                  <FormLabel className="mb-1 font-medium">
+                    New Password:
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="password"

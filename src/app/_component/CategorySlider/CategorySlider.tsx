@@ -9,7 +9,9 @@ const CategorySlider = async ()=> {
     
 
   return (
+    <section>
     <CategorySwiper categories={data} />
+    </section>
   )
 }
 
