@@ -51,7 +51,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <ThemeContext.Provider value={{ dark, toggle }}>
-      <div className={`w-screen h-screen ${dark ? "bg-gray-900" : "bg-white"}`}>
+      <div className={`w-screen h-screen ${dark ? "" : "bg-white"}`}>
         {children}
       </div>
     </ThemeContext.Provider>
