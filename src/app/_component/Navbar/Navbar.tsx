@@ -75,7 +75,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 w-full mb-5 transition-all duration-300 border-b border-gray-300 dark:border-gray-700 backdrop-blur-md ${
+      className={`fixed top-0 left-0 w-full mb-5 transition-all duration-300 border-b border-gray-300 dark:border-gray-700 backdrop-blur-md  ${
         isScrolled
           ? "bg-gray-100/80 dark:bg-gray-900/70 shadow-md"
           : "bg-gray-200/60 dark:bg-gray-900/50"

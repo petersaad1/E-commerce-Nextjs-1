@@ -8,7 +8,7 @@ import { Category } from '@/types/categories.type';
 
 function CategorySwiper({ categories } : { categories: Category[] }) {
   return (
-    <div className='mb-5'>
+    <div className='mb-5 '>
       <Swiper
         spaceBetween={0}
         loop={true}

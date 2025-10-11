@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-100 mt-10 px-10 md:px-0">
+    <footer className="bg-gray-900 text-gray-100 mt-10 px-10 md:px-0  overflow-hidden">
       <div className="w-full md:w-[90%] mx-auto py-10 grid grid-cols-1 md:grid-cols-4 gap-8 justify-items-center">
         {/* About */}
         <div className="text-center md:text-left">
